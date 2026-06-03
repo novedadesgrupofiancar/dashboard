@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte Contact Center · Grupo Fiancar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+:root {
+  --bg: #f5f1e8;
+  --bg-soft: #f0ebdf;
+  --surface: #ffffff;
+  --surface-warm: #fbf7ef;
+  --border: #e8dfcd;
+  --border-soft: #f0e8d6;
+  --border-strong: #d8cdb5;
+
+  --ink: #2a2620;
+  --ink-soft: #4a4339;
+  --ink-mute: #847a6a;
+  --ink-faint: #b8ad97;
+
+  --sage: #4a7268;
+  --sage-soft: #7a9b91;
+  --sage-pale: #e5ede9;
+  --coral: #c87155;
+  --coral-pale: #f5e5dd;
+  --amber: #c79a3a;
+  --amber-pale: #f5ecd2;
+  --green: #6b9a6e;
+  --green-pale: #e3ede4;
+  --red: #b85a4a;
+  --red-pale: #f3dfd9;
+  --navy: #3d5366;
+  --navy-pale: #dee5ec;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Geist', -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow-sm: 0 1px 2px rgba(60, 50, 30, 0.04);
+  --shadow: 0 4px 16px -8px rgba(60, 50, 30, 0.12), 0 1px 3px rgba(60, 50, 30, 0.05);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  font-feature-settings: 'ss01', 'ss02', 'cv11';
+  letter-spacing: -0.005em;
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(74, 114, 104, 0.04) 0%, transparent 30%),
+    radial-gradient(circle at 100% 100%, rgba(200, 113, 85, 0.03) 0%, transparent 30%);
+  background-attachment: fixed;
+}
+
+::selection { background: var(--sage); color: white; }
+
+/* HEADER */
+.header {
+  padding: 22px 36px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(245, 241, 232, 0.85);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.brand-sub {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 21px;
+  color: var(--sage);
+  margin-left: -2px;
+}
+.brand-rule {
+  width: 30px;
+  height: 1px;
+  background: var(--border-strong);
+}
+.title-block { display: flex; flex-direction: column; }
+.title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+}
+.subtitle {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-mute);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.period-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  letter-spacing: 0.04em;
+}
+.btn {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: -0.005em;
+}
+.btn:hover { border-color: var(--sage); color: var(--sage); }
+.btn-primary {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: white;
+}
+.btn-primary:hover { background: #3e605a; border-color: #3e605a; color: white; }
+.btn-ghost { background: transparent; border-color: var(--border); }
+
+/* MAIN */
+.main {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 28px 36px 60px;
+}
+
+/* SECTION */
+.section { margin-bottom: 36px; }
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.section-title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--sage);
+}
+.section-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.section-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-mute);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* KPI CARDS */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--sage);
+  opacity: 0.7;
+}
+.kpi.warm::before { background: var(--coral); }
+.kpi.amber::before { background: var(--amber); }
+.kpi.navy::before { background: var(--navy); }
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 10px;
+}
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+}
+.kpi-value .unit {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink-mute);
+  margin-left: 2px;
+}
+.kpi-sub {
+  font-size: 12px;
+  color: var(--ink-mute);
+  margin-top: 8px;
+}
+.kpi-sub strong {
+  color: var(--ink-soft);
+  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* CHARTS ROW */
+.viz-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 16px;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.panel-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-mute);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* DONUT */
+.donut-wrap { display: flex; align-items: center; gap: 22px; }
+.donut-svg { width: 160px; height: 160px; flex-shrink: 0; }
+.donut-center {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.donut-center-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  fill: var(--ink-mute);
+}
+.donut-legend { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.legend-row:last-child { border-bottom: none; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.legend-label { flex: 1; font-size: 13px; color: var(--ink-soft); }
+.legend-value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.legend-pct {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-mute);
+  margin-left: 8px;
+}
+
+/* BAR CHART */
+.bar-chart { display: flex; flex-direction: column; gap: 14px; }
+.bar-row { display: flex; flex-direction: column; gap: 5px; }
+.bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.bar-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.bar-stats {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-mute);
+}
+.bar-stats strong {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.bar-track {
+  position: relative;
+  height: 22px;
+  background: var(--bg-soft);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar-fill-received {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  background: var(--border-strong);
+  opacity: 0.5;
+}
+.bar-fill-served {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  background: var(--sage);
+  border-radius: 4px;
+  transition: width 0.6s cubic-bezier(.22,.99,.55,1);
+}
+.bar-pct {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: white;
+  z-index: 2;
+}
+
+/* TABLES */
+table { width: 100%; border-collapse: collapse; }
+thead tr { border-bottom: 1px solid var(--border-strong); }
+th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  text-align: left;
+  padding: 12px 10px;
+}
+th.r { text-align: right; }
+td {
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 13px;
+  color: var(--ink);
+  vertical-align: middle;
+}
+td.r { text-align: right; font-family: var(--font-mono); }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--bg-soft); }
+
+.rank-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border-radius: 50%;
+}
+.rank-num.gold { background: var(--amber-pale); color: var(--amber); font-weight: 600; }
+.rank-num.silver { background: #ebe5dc; color: #847a68; font-weight: 600; }
+.rank-num.bronze { background: var(--coral-pale); color: var(--coral); font-weight: 600; }
+
+.agent-cell {
+  display: flex;
+  flex-direction: column;
+}
+.agent-name { font-weight: 500; color: var(--ink); }
+.agent-ext {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 1px;
+}
+
+.mini-bar {
+  display: inline-block;
+  width: 80px;
+  height: 4px;
+  background: var(--bg-soft);
+  border-radius: 2px;
+  margin-left: 8px;
+  vertical-align: middle;
+  position: relative;
+  overflow: hidden;
+}
+.mini-bar-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  border-radius: 2px;
+}
+
+.pill-pct {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.pill-pct.green { background: var(--green-pale); color: var(--green); }
+.pill-pct.amber { background: var(--amber-pale); color: var(--amber); }
+.pill-pct.red { background: var(--red-pale); color: var(--red); }
+
+.tmo-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+.tmo-val.good { color: var(--green); }
+.tmo-val.ok { color: var(--amber); }
+.tmo-val.bad { color: var(--red); }
+
+/* RANKING TWO-COLUMN */
+.rank-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* DATA MANAGER */
+.dm-panel {
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+.dm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.uploader {
+  position: relative;
+  background: var(--surface);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.uploader:hover { border-color: var(--sage); background: #faf7ef; }
+.uploader.loaded { border-color: var(--sage); border-style: solid; background: var(--sage-pale); }
+.uploader input { display: none; }
+.uploader-icon {
+  width: 36px; height: 36px;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--ink-mute);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 18px;
+}
+.uploader.loaded .uploader-icon { background: var(--sage); color: white; }
+.uploader-text { flex: 1; min-width: 0; }
+.uploader-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.uploader-file {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uploader.loaded .uploader-file { color: var(--sage); font-weight: 500; }
+
+.dm-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.dm-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-mute);
+  margin-left: auto;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--ink);
+  color: var(--surface);
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  z-index: 200;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink-mute);
+}
+.empty-state-icon {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-style: italic;
+  color: var(--ink-faint);
+  margin-bottom: 12px;
+}
+.empty-state-text { font-size: 14px; max-width: 380px; margin: 0 auto; }
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .viz-grid, .rank-grid { grid-template-columns: 1fr; }
+  .dm-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .header { padding: 16px 18px; }
+  .main { padding: 18px; }
+  .kpi-grid { grid-template-columns: 1fr; }
+  .kpi-value { font-size: 30px; }
+  .section-title { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">grupo<span class="brand-sub">fiancar</span></div>
+  <div class="brand-rule"></div>
+  <div class="title-block">
+    <div class="title">Reporte mensual · Contact Center</div>
+    <div class="subtitle">Performance operativa</div>
+  </div>
+  <div class="header-actions">
+    <div class="period-tag" id="periodTag">SIN DATA</div>
+    <button class="btn btn-ghost" onclick="toggleDM()">⊕ Cargar datos</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- DATA MANAGER (initially open) -->
+  <section class="section" id="dmSection">
+    <div class="section-head">
+      <h2 class="section-title">Gestión de <em>datos</em></h2>
+      <div class="section-rule"></div>
+      <div class="section-meta">Cargar mensualmente</div>
+    </div>
+    <div class="dm-panel">
+      <div class="dm-grid">
+        <label class="uploader" id="up_1">
+          <input type="file" accept=".csv" onchange="handleCSV(event, 'agentes')">
+          <div class="uploader-icon">①</div>
+          <div class="uploader-text">
+            <div class="uploader-label">Estadísticas agente × cola</div>
+            <div class="uploader-file" id="file_1">Estadisticas_de_agente_por_cola.csv</div>
+          </div>
+        </label>
+        <label class="uploader" id="up_2">
+          <input type="file" accept=".csv" onchange="handleCSV(event, 'cola')">
+          <div class="uploader-icon">②</div>
+          <div class="uploader-text">
+            <div class="uploader-label">Llamadas por cola</div>
+            <div class="uploader-file" id="file_2">Estadisticas_generales_de_la_cola_del_equipo__llamadas_por_cola.csv</div>
+          </div>
+        </label>
+        <label class="uploader" id="up_3">
+          <input type="file" accept=".csv" onchange="handleCSV(event, 'rendimiento')">
+          <div class="uploader-icon">③</div>
+          <div class="uploader-text">
+            <div class="uploader-label">Vista general · rendimiento de cola</div>
+            <div class="uploader-file" id="file_3">Vista_general_del_rendimiento_de_la_cola.csv</div>
+          </div>
+        </label>
+        <label class="uploader" id="up_4">
+          <input type="file" accept=".csv" onchange="handleCSV(event, 'abandonadas')">
+          <div class="uploader-icon">④</div>
+          <div class="uploader-text">
+            <div class="uploader-label">Abandonadas por cola</div>
+            <div class="uploader-file" id="file_4">Abandonadas_por_cola.csv</div>
+          </div>
+        </label>
+      </div>
+      <div class="dm-actions">
+        <button class="btn btn-primary" onclick="applyData()">⟳ Actualizar dashboard</button>
+        <button class="btn" onclick="clearData()">Limpiar datos</button>
+        <div class="dm-status" id="dmStatus">Esperando archivos…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Vista <em>general</em></h2>
+      <div class="section-rule"></div>
+      <div class="section-meta">Métricas del período</div>
+    </div>
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi"><div class="kpi-label">Llamadas recibidas</div><div class="kpi-value">—</div><div class="kpi-sub">Cargá los CSV para ver datos</div></div>
+      <div class="kpi warm"><div class="kpi-label">% Atención</div><div class="kpi-value">—</div><div class="kpi-sub">Atendidas / recibidas</div></div>
+      <div class="kpi amber"><div class="kpi-label">% Abandono</div><div class="kpi-value">—</div><div class="kpi-sub">No atendidas / recibidas</div></div>
+      <div class="kpi navy"><div class="kpi-label">TMO promedio</div><div class="kpi-value">—</div><div class="kpi-sub">Tiempo medio operación</div></div>
+    </div>
+  </section>
+
+  <!-- CHARTS -->
+  <section class="section">
+    <div class="viz-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Distribución</div>
+          <div class="panel-meta">Total llamadas</div>
+        </div>
+        <div id="donutContent" class="empty-state">
+          <div class="empty-state-icon">∅</div>
+          <div class="empty-state-text">Sin data cargada</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Llamadas por cola</div>
+          <div class="panel-meta">Recibidas vs atendidas</div>
+        </div>
+        <div id="queueBars" class="empty-state">
+          <div class="empty-state-icon">∅</div>
+          <div class="empty-state-text">Sin data cargada</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFORMANCE POR COLA -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Performance <em>por cola</em></h2>
+      <div class="section-rule"></div>
+      <div class="section-meta">5 colas activas</div>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Cola</th>
+            <th class="r">Agentes</th>
+            <th class="r">Recibidas</th>
+            <th class="r">Atendidas</th>
+            <th class="r">% Atención</th>
+            <th class="r">No atendidas</th>
+            <th class="r">TMO</th>
+          </tr>
+        </thead>
+        <tbody id="colaTable"><tr><td colspan="7" style="text-align:center;color:var(--ink-mute);padding:40px">Sin data</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- RANKINGS -->
+  <section class="section">
+    <div class="rank-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Ranking <em style="font-family:var(--font-display);font-style:italic;font-weight:400;color:var(--sage)">por atención</em></div>
+          <div class="panel-meta">Cant. atendidas</div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Agente</th><th class="r">Atendidas</th><th class="r">% Atención</th></tr></thead>
+          <tbody id="rankAttended"><tr><td colspan="4" style="text-align:center;color:var(--ink-mute);padding:30px">—</td></tr></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Ranking <em style="font-family:var(--font-display);font-style:italic;font-weight:400;color:var(--sage)">por TMO</em></div>
+          <div class="panel-meta">Más bajo, mejor</div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Agente</th><th class="r">TMO</th><th class="r">Atendidas</th></tr></thead>
+          <tbody id="rankTMO"><tr><td colspan="4" style="text-align:center;color:var(--ink-mute);padding:30px">—</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETALLE POR AGENTE -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Detalle <em>por agente</em></h2>
+      <div class="section-rule"></div>
+      <div class="section-meta">Métricas individuales</div>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Agente</th>
+            <th class="r">Atendidas</th>
+            <th class="r">% Atención</th>
+            <th class="r">TMO</th>
+            <th class="r">Talk time total</th>
+            <th class="r">Logged in</th>
+            <th class="r">Por hora</th>
+          </tr>
+        </thead>
+        <tbody id="agentTable"><tr><td colspan="7" style="text-align:center;color:var(--ink-mute);padding:40px">Sin data</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ===================== STATE =====================
+let DATA = {
+  agentes: null,
+  cola: null,
+  rendimiento: null,
+  abandonadas: null,
+  meta: { period: '', loadedFiles: {} }
+};
+
+// Excluir agentes que no son del equipo (Call Center es la cola, no persona)
+const EXCLUDE_AGENTS = ['8200 Call Center'];
+
+// ===================== STORAGE =====================
+function saveStorage() {
+  try {
+    // Don't store abandonadas (too big), just the aggregated counts
+    const minimal = {
+      agentes: DATA.agentes,
+      cola: DATA.cola,
+      rendimiento: DATA.rendimiento,
+      abandonadas_summary: DATA.abandonadas_summary || null,
+      meta: DATA.meta
+    };
+    localStorage.setItem('cc_data', JSON.stringify(minimal));
+  } catch(e) { console.warn('Storage failed', e); }
+}
+function loadStorage() {
+  try {
+    const s = localStorage.getItem('cc_data');
+    if (!s) return false;
+    const d = JSON.parse(s);
+    DATA.agentes = d.agentes;
+    DATA.cola = d.cola;
+    DATA.rendimiento = d.rendimiento;
+    DATA.abandonadas_summary = d.abandonadas_summary;
+    DATA.meta = d.meta || { period: '', loadedFiles: {} };
+    return true;
+  } catch(e) { return false; }
+}
+
+// ===================== UTILS =====================
+function parseTimeToSec(t) {
+  if (!t || t === '00:00:00') return 0;
+  const parts = String(t).split(':');
+  if (parts.length === 3) return (+parts[0])*3600 + (+parts[1])*60 + (+parts[2]);
+  if (parts.length === 2) return (+parts[0])*60 + (+parts[1]);
+  return parseFloat(t) || 0;
+}
+function fmtSec(s) {
+  s = Math.round(s);
+  if (s >= 3600) {
+    const h = Math.floor(s/3600);
+    const m = Math.floor((s%3600)/60);
+    return `${h}:${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  }
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+function parsePctStr(s) {
+  if (typeof s === 'number') return s;
+  if (!s) return 0;
+  return parseFloat(String(s).replace('%','').trim()) || 0;
+}
+function pctClass(p) { return p >= 85 ? 'green' : p >= 70 ? 'amber' : 'red'; }
+function tmoClass(t) { return t <= 165 ? 'good' : t <= 195 ? 'ok' : 'bad'; }
+function pctColor(p) { return p >= 85 ? 'var(--green)' : p >= 70 ? 'var(--amber)' : 'var(--red)'; }
+function shortName(full) {
+  // "7994 Melani Barrero" → "Melani Barrero"
+  return String(full).replace(/^\d+\s+/, '').trim();
+}
+function getExt(full) {
+  const m = String(full).match(/^(\d+)/);
+  return m ? m[1] : '';
+}
+function shortQueue(q) {
+  // "8018 Chevrolet Montevideo" → "Chevrolet Montevideo"
+  return String(q).replace(/^\d+\s*-?\s*/, '').trim();
+}
+
+// ===================== CSV HANDLERS =====================
+function handleCSV(event, type) {
+  const file = event.target.files[0];
+  if (!file) return;
+  Papa.parse(file, {
+    header: true,
+    skipEmptyLines: true,
+    encoding: 'UTF-8',
+    complete: (res) => {
+      DATA[type] = res.data;
+      DATA.meta.loadedFiles[type] = file.name;
+      saveStorage();
+      // visual update
+      const idMap = { agentes: 1, cola: 2, rendimiento: 3, abandonadas: 4 };
+      document.getElementById('up_' + idMap[type]).classList.add('loaded');
+      document.getElementById('file_' + idMap[type]).textContent = file.name;
+      updateDMStatus();
+      // If we have at least the first 3, try to render
+      if (DATA.agentes && DATA.cola) renderAll();
+    },
+    error: (err) => alert('Error parsing CSV: ' + err.message)
+  });
+}
+
+function updateDMStatus() {
+  const count = Object.keys(DATA.meta.loadedFiles).length;
+  const el = document.getElementById('dmStatus');
+  if (count === 0) el.textContent = 'Esperando archivos…';
+  else if (count < 4) el.textContent = `${count} de 4 archivos cargados`;
+  else el.textContent = 'Todos los archivos cargados';
+}
+
+function applyData() {
+  renderAll();
+  toast('Dashboard actualizado');
+}
+function clearData() {
+  if (!confirm('¿Limpiar todos los datos?')) return;
+  localStorage.removeItem('cc_data');
+  DATA = { agentes: null, cola: null, rendimiento: null, abandonadas: null, meta: { period: '', loadedFiles: {} } };
+  location.reload();
+}
+function toggleDM() {
+  const s = document.getElementById('dmSection');
+  s.style.display = s.style.display === 'none' ? 'block' : 'none';
+}
+
+// ===================== AGGREGATION =====================
+function aggregate() {
+  if (!DATA.agentes) return null;
+
+  // Filter out Totals row and excluded agents
+  const rows = DATA.agentes.filter(r => r.Queue && r.Queue !== 'Totals' && r.Agent && !EXCLUDE_AGENTS.includes(r.Agent));
+
+  // Per-agent aggregation
+  const agents = {};
+  rows.forEach(r => {
+    const name = r.Agent;
+    if (!agents[name]) {
+      agents[name] = {
+        name: shortName(name),
+        ext: getExt(name),
+        full: name,
+        calls: 0,
+        talk_sec: 0,
+        ring_sec: 0,
+        logged_sec: 0,
+        queues: new Set(),
+        pct_weighted_num: 0,
+        pct_weighted_den: 0,
+      };
+    }
+    const a = agents[name];
+    const calls = parseInt(r['Calls Answered']) || 0;
+    a.calls += calls;
+    a.talk_sec += parseTimeToSec(r['Talk Time Total']);
+    a.ring_sec += parseTimeToSec(r['Ring Time Total']);
+    a.logged_sec += parseTimeToSec(r['Total Logged In Time']);
+    a.queues.add(r.Queue);
+    const pct = parsePctStr(r['% Calls Serviced']);
+    a.pct_weighted_num += pct * calls;
+    a.pct_weighted_den += calls;
+  });
+
+  // Compute per-agent derived metrics
+  Object.values(agents).forEach(a => {
+    a.tmo_sec = a.calls > 0 ? a.talk_sec / a.calls : 0;
+    a.pct = a.pct_weighted_den > 0 ? a.pct_weighted_num / a.pct_weighted_den : 0;
+    a.per_hour = a.logged_sec > 0 ? a.calls / (a.logged_sec / 3600) : 0;
+    a.tmo_str = fmtSec(a.tmo_sec);
+    a.queues_arr = Array.from(a.queues);
+  });
+
+  // Per-queue aggregation (from cola CSV if exists, otherwise from agentes)
+  let queues = [];
+  if (DATA.cola) {
+    queues = DATA.cola
+      .filter(r => r.Queue && r.Queue !== 'Totals')
+      .map(r => ({
+        name: r.Queue,
+        short: shortQueue(r.Queue),
+        agents: parseInt(r['Agents in Team']) || 0,
+        received: parseInt(r['Number of Calls Received']) || 0,
+        served: parseInt(r['Number of Calls Serviced']) || 0,
+        unanswered: parseInt(r['Number of Calls Unanswered']) || 0,
+        total_talk_sec: parseTimeToSec(r['Total Talk Time']),
+        avg_talk_sec: parseTimeToSec(r['Average Talk Time']),
+      }));
+    queues.forEach(q => q.pct = q.received > 0 ? (q.served / q.received) * 100 : 0);
+  }
+
+  // Totals
+  let totalReceived = 0, totalServed = 0, totalUnanswered = 0;
+  let totalTalkSec = 0, totalCalls = 0;
+  queues.forEach(q => {
+    totalReceived += q.received;
+    totalServed += q.served;
+    totalUnanswered += q.unanswered;
+    totalTalkSec += q.total_talk_sec;
+    totalCalls += q.served;
+  });
+
+  // Abandoned (from abandonadas if available)
+  let totalAbandoned = 0;
+  if (DATA.abandonadas && Array.isArray(DATA.abandonadas)) {
+    // Count unique abandoned calls by (Call Time + Caller ID)
+    const uniqueAbandoned = new Set();
+    DATA.abandonadas.forEach(r => {
+      if (r.Queue && r.Queue !== 'Totals' && r['Call Time']) {
+        uniqueAbandoned.add(r['Call Time'] + '|' + (r['Caller ID']||''));
+      }
+    });
+    totalAbandoned = uniqueAbandoned.size;
+    DATA.abandonadas_summary = { unique: totalAbandoned };
+  } else if (DATA.abandonadas_summary) {
+    totalAbandoned = DATA.abandonadas_summary.unique;
+  }
+
+  const teamTMO = totalCalls > 0 ? totalTalkSec / totalCalls : 0;
+
+  return {
+    agents: Object.values(agents).sort((a,b) => b.calls - a.calls),
+    queues: queues,
+    totals: {
+      received: totalReceived,
+      served: totalServed,
+      unanswered: totalUnanswered,
+      abandoned: totalAbandoned,
+      pct_attention: totalReceived > 0 ? (totalServed / totalReceived) * 100 : 0,
+      pct_abandoned: totalReceived > 0 ? (totalUnanswered / totalReceived) * 100 : 0,
+      tmo_sec: teamTMO,
+      tmo_str: fmtSec(teamTMO),
+    }
+  };
+}
+
+// ===================== RENDER =====================
+function renderAll() {
+  const agg = aggregate();
+  if (!agg) {
+    toast('Cargá al menos los dos primeros archivos para generar el reporte');
+    return;
+  }
+  renderKPIs(agg);
+  renderDonut(agg);
+  renderQueueBars(agg);
+  renderColaTable(agg);
+  renderRankings(agg);
+  renderAgentTable(agg);
+
+  // Period tag: try to infer from abandonadas dates or fallback
+  let period = 'PERÍODO ACTUAL';
+  if (DATA.abandonadas && DATA.abandonadas.length > 0 && DATA.abandonadas[0]['Call Time']) {
+    const d = DATA.abandonadas[0]['Call Time'];
+    const match = String(d).match(/(\d{4})-(\d{2})/);
+    if (match) {
+      const months = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+      period = `${months[parseInt(match[2])-1]} ${match[1]}`;
+    }
+  }
+  document.getElementById('periodTag').textContent = period;
+  DATA.meta.period = period;
+  saveStorage();
+}
+
+function renderKPIs(agg) {
+  const t = agg.totals;
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Llamadas recibidas</div>
+      <div class="kpi-value">${t.received.toLocaleString('es')}</div>
+      <div class="kpi-sub"><strong>${t.served.toLocaleString('es')}</strong> atendidas · <strong>${t.unanswered.toLocaleString('es')}</strong> no</div>
+    </div>
+    <div class="kpi warm">
+      <div class="kpi-label">% Atención</div>
+      <div class="kpi-value">${t.pct_attention.toFixed(1)}<span class="unit">%</span></div>
+      <div class="kpi-sub">Objetivo del equipo: <strong>90%</strong></div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">% No atendidas</div>
+      <div class="kpi-value">${t.pct_abandoned.toFixed(1)}<span class="unit">%</span></div>
+      <div class="kpi-sub">${t.abandoned > 0 ? `<strong>${t.abandoned.toLocaleString('es')}</strong> abandonadas (únicas)` : 'Cargá Abandonadas para ver detalle'}</div>
+    </div>
+    <div class="kpi navy">
+      <div class="kpi-label">TMO promedio equipo</div>
+      <div class="kpi-value">${t.tmo_str}</div>
+      <div class="kpi-sub">Tiempo medio de operación</div>
+    </div>
+  `;
+}
+
+function renderDonut(agg) {
+  const t = agg.totals;
+  if (t.received === 0) return;
+  // Three segments: atendidas (sage), no atendidas (amber), abandonadas could overlap with no atendidas
+  // Use: atendidas + no atendidas
+  const served = t.served;
+  const unans = t.unanswered;
+  const total = served + unans;
+  if (total === 0) return;
+
+  const pctServed = (served / total) * 100;
+  const pctUnans = (unans / total) * 100;
+
+  // Build SVG donut
+  const R = 64;
+  const r = 44;
+  const cx = 80, cy = 80;
+  const C = 2 * Math.PI * r;
+  const seg1 = (pctServed / 100) * C;
+  const seg2 = (pctUnans / 100) * C;
+
+  const svg = `
+    <svg class="donut-svg" viewBox="0 0 160 160">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bg-soft)" stroke-width="24"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--sage)" stroke-width="24"
+        stroke-dasharray="${seg1} ${C}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--amber)" stroke-width="24"
+        stroke-dasharray="${seg2} ${C}" stroke-dashoffset="${-seg1}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>
+      <text x="${cx}" y="${cy-2}" text-anchor="middle" class="donut-center" fill="var(--ink)">${t.pct_attention.toFixed(0)}%</text>
+      <text x="${cx}" y="${cy+14}" text-anchor="middle" class="donut-center-sub">atención</text>
+    </svg>
+  `;
+
+  document.getElementById('donutContent').className = 'donut-wrap';
+  document.getElementById('donutContent').innerHTML = `
+    ${svg}
+    <div class="donut-legend">
+      <div class="legend-row">
+        <span class="legend-dot" style="background:var(--sage)"></span>
+        <span class="legend-label">Atendidas</span>
+        <span class="legend-value">${t.served.toLocaleString('es')}</span>
+        <span class="legend-pct">${pctServed.toFixed(1)}%</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-dot" style="background:var(--amber)"></span>
+        <span class="legend-label">No atendidas</span>
+        <span class="legend-value">${t.unanswered.toLocaleString('es')}</span>
+        <span class="legend-pct">${pctUnans.toFixed(1)}%</span>
+      </div>
+      ${t.abandoned > 0 ? `
+      <div class="legend-row">
+        <span class="legend-dot" style="background:var(--coral)"></span>
+        <span class="legend-label">Abandonadas (únicas)</span>
+        <span class="legend-value">${t.abandoned.toLocaleString('es')}</span>
+      </div>` : ''}
+    </div>
+  `;
+}
+
+function renderQueueBars(agg) {
+  if (!agg.queues || agg.queues.length === 0) return;
+  const maxReceived = Math.max(...agg.queues.map(q => q.received));
+  const html = agg.queues.map(q => {
+    const wReceived = (q.received / maxReceived) * 100;
+    const wServed = (q.served / maxReceived) * 100;
+    return `
+      <div class="bar-row">
+        <div class="bar-header">
+          <div class="bar-name">${q.short}</div>
+          <div class="bar-stats">
+            <strong>${q.served.toLocaleString('es')}</strong> / ${q.received.toLocaleString('es')}
+            <span style="margin-left:8px;color:${pctColor(q.pct)}">${q.pct.toFixed(0)}%</span>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill-received" style="width:${wReceived}%"></div>
+          <div class="bar-fill-served" style="width:${wServed}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  const el = document.getElementById('queueBars');
+  el.className = 'bar-chart';
+  el.innerHTML = html;
+}
+
+function renderColaTable(agg) {
+  if (!agg.queues || agg.queues.length === 0) {
+    document.getElementById('colaTable').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--ink-mute);padding:40px">Sin data de colas</td></tr>';
+    return;
+  }
+  const sorted = [...agg.queues].sort((a,b) => b.received - a.received);
+  const html = sorted.map(q => `
+    <tr>
+      <td><strong style="font-weight:500">${q.short}</strong></td>
+      <td class="r">${q.agents}</td>
+      <td class="r">${q.received.toLocaleString('es')}</td>
+      <td class="r">${q.served.toLocaleString('es')}</td>
+      <td class="r"><span class="pill-pct ${pctClass(q.pct)}">${q.pct.toFixed(1)}%</span></td>
+      <td class="r" style="color:var(--ink-mute)">${q.unanswered.toLocaleString('es')}</td>
+      <td class="r" style="color:var(--ink-soft)">${fmtSec(q.avg_talk_sec)}</td>
+    </tr>
+  `).join('');
+  document.getElementById('colaTable').innerHTML = html;
+}
+
+function renderRankings(agg) {
+  // Ranking by attended
+  const byCalls = [...agg.agents].sort((a,b) => b.calls - a.calls);
+  document.getElementById('rankAttended').innerHTML = byCalls.map((a, i) => `
+    <tr>
+      <td><span class="rank-num ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></td>
+      <td><div class="agent-cell"><span class="agent-name">${a.name}</span><span class="agent-ext">${a.ext}</span></div></td>
+      <td class="r">${a.calls.toLocaleString('es')}</td>
+      <td class="r"><span class="pill-pct ${pctClass(a.pct)}">${a.pct.toFixed(0)}%</span></td>
+    </tr>
+  `).join('');
+
+  // Ranking by TMO (lowest first), only those with calls > 5 to avoid noise
+  const withCalls = agg.agents.filter(a => a.calls >= 5);
+  const byTMO = [...withCalls].sort((a,b) => a.tmo_sec - b.tmo_sec);
+  document.getElementById('rankTMO').innerHTML = byTMO.map((a, i) => `
+    <tr>
+      <td><span class="rank-num ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></td>
+      <td><div class="agent-cell"><span class="agent-name">${a.name}</span><span class="agent-ext">${a.ext}</span></div></td>
+      <td class="r"><span class="tmo-val ${tmoClass(a.tmo_sec)}">${a.tmo_str}</span></td>
+      <td class="r" style="color:var(--ink-mute)">${a.calls.toLocaleString('es')}</td>
+    </tr>
+  `).join('');
+}
+
+function renderAgentTable(agg) {
+  const html = agg.agents.map(a => `
+    <tr>
+      <td><div class="agent-cell"><span class="agent-name">${a.name}</span><span class="agent-ext">Ext ${a.ext} · ${a.queues_arr.length} cola(s)</span></div></td>
+      <td class="r">${a.calls.toLocaleString('es')}</td>
+      <td class="r">
+        <span class="pill-pct ${pctClass(a.pct)}">${a.pct.toFixed(1)}%</span>
+        <span class="mini-bar"><span class="mini-bar-fill" style="width:${Math.min(a.pct,100)}%;background:${pctColor(a.pct)}"></span></span>
+      </td>
+      <td class="r"><span class="tmo-val ${tmoClass(a.tmo_sec)}">${a.tmo_str}</span></td>
+      <td class="r" style="color:var(--ink-soft)">${fmtSec(a.talk_sec)}</td>
+      <td class="r" style="color:var(--ink-soft)">${fmtSec(a.logged_sec)}</td>
+      <td class="r" style="color:var(--ink-mute)">${a.per_hour.toFixed(1)}/h</td>
+    </tr>
+  `).join('');
+  document.getElementById('agentTable').innerHTML = html;
+}
+
+// ===================== TOAST =====================
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; }, 2200);
+  setTimeout(() => el.remove(), 2600);
+}
+
+// ===================== INIT =====================
+window.addEventListener('DOMContentLoaded', () => {
+  if (loadStorage()) {
+    // Restore UI state for loaded files
+    const idMap = { agentes: 1, cola: 2, rendimiento: 3, abandonadas: 4 };
+    Object.entries(DATA.meta.loadedFiles || {}).forEach(([type, fname]) => {
+      if (idMap[type]) {
+        document.getElementById('up_' + idMap[type]).classList.add('loaded');
+        document.getElementById('file_' + idMap[type]).textContent = fname;
+      }
+    });
+    updateDMStatus();
+    renderAll();
+  }
+});
+</script>
+
+</body>
+</html>
