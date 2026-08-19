@@ -599,7 +599,8 @@ tbody tr:hover { background: var(--bg-soft); }
   </div>
   <div class="header-actions">
     <div class="period-tag" id="periodTag">SIN DATA</div>
-    <button class="btn btn-ghost" onclick="toggleDM()">⊕ Cargar datos</button>
+    <div class="period-tag" id="syncTag" style="text-transform:none;letter-spacing:0">Cargando…</div>
+    <button class="btn btn-ghost" id="btnCargar" onclick="toggleDM()">⊕ Cargar datos</button>
   </div>
 </header>
 
@@ -649,6 +650,7 @@ tbody tr:hover { background: var(--bg-soft); }
       </div>
       <div class="dm-actions">
         <button class="btn btn-primary" onclick="applyData()">⟳ Actualizar dashboard</button>
+        <button class="btn" id="btnPublicar" onclick="publicar()">↑ Publicar para el equipo</button>
         <button class="btn" onclick="clearData()">Limpiar datos</button>
         <div class="dm-status" id="dmStatus">Esperando archivos…</div>
       </div>
@@ -813,6 +815,83 @@ function loadStorage() {
     DATA.meta = d.meta || { period: '', loadedFiles: {} };
     return true;
   } catch(e) { return false; }
+}
+
+// ===================== SINCRONIZACIÓN (Google Apps Script) =====================
+// 1) Pegá acá la URL /exec que te da Apps Script al implementar la app web.
+const API_URL = 'PEGAR_ACA_LA_URL_DEL_APPS_SCRIPT';
+
+// 2) La clave viaja en la URL, NO en este archivo:
+//    Vos entrás con  ...github.io/performance/?admin=TU_CLAVE   → podés cargar y publicar
+//    El equipo entra con  ...github.io/performance/             → solo lectura
+const ADMIN_KEY = new URLSearchParams(location.search).get('admin') || '';
+const IS_ADMIN  = ADMIN_KEY !== '';
+
+function setSync(txt) {
+  const el = document.getElementById('syncTag');
+  if (el) el.textContent = txt;
+}
+
+function fmtFecha(iso) {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-UY', { day:'2-digit', month:'2-digit' }) + ' ' +
+           d.toLocaleTimeString('es-UY', { hour:'2-digit', minute:'2-digit' });
+  } catch(e) { return ''; }
+}
+
+async function cargarRemoto() {
+  if (!API_URL.startsWith('http')) { setSync('Sin conectar'); return false; }
+  try {
+    setSync('Sincronizando…');
+    const r = await fetch(API_URL + '?t=' + Date.now());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (!d || !d.agentes) { setSync('Sin reporte publicado'); return false; }
+    DATA.agentes = d.agentes;
+    DATA.cola = d.cola;
+    DATA.rendimiento = d.rendimiento;
+    DATA.abandonadas_summary = d.abandonadas_summary;
+    DATA.meta = d.meta || { period: '', loadedFiles: {} };
+    saveStorage();
+    renderAll();
+    setSync(d.publicado_el ? 'Actualizado ' + fmtFecha(d.publicado_el) : 'Actualizado');
+    return true;
+  } catch(e) {
+    console.warn('Sync GET', e);
+    setSync('Sin conexión · copia local');
+    return false;
+  }
+}
+
+async function publicar() {
+  if (!DATA.agentes || !DATA.cola) { alert('Cargá al menos los archivos ① y ② antes de publicar.'); return; }
+  if (!API_URL.startsWith('http')) { alert('Falta pegar la URL del Apps Script en API_URL.'); return; }
+  if (!confirm('Se va a publicar este reporte y lo va a ver todo el equipo. ¿Confirmás?')) return;
+  const payload = {
+    token: ADMIN_KEY,
+    data: {
+      agentes: DATA.agentes,
+      cola: DATA.cola,
+      rendimiento: DATA.rendimiento,
+      abandonadas_summary: DATA.abandonadas_summary || null,
+      meta: DATA.meta
+    }
+  };
+  try {
+    setSync('Publicando…');
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita el preflight CORS
+      body: JSON.stringify(payload)
+    });
+    const res = await r.json();
+    if (res.ok) { toast('Publicado · ya lo ve todo el equipo'); setSync('Actualizado ' + fmtFecha(new Date().toISOString())); }
+    else { alert('No se pudo publicar: ' + (res.error || 'error desconocido')); setSync('Error al publicar'); }
+  } catch(e) {
+    alert('No se pudo publicar: ' + e.message);
+    setSync('Error al publicar');
+  }
 }
 
 // ===================== UTILS =====================
@@ -1024,7 +1103,7 @@ function renderAll() {
   renderAgentTable(agg);
 
   // Period tag: try to infer from abandonadas dates or fallback
-  let period = 'PERÍODO ACTUAL';
+  let period = (DATA.meta && DATA.meta.period) || 'PERÍODO ACTUAL';
   if (DATA.abandonadas && DATA.abandonadas.length > 0 && DATA.abandonadas[0]['Call Time']) {
     const d = DATA.abandonadas[0]['Call Time'];
     const match = String(d).match(/(\d{4})-(\d{2})/);
@@ -1224,19 +1303,28 @@ function toast(msg) {
 }
 
 // ===================== INIT =====================
-window.addEventListener('DOMContentLoaded', () => {
-  if (loadStorage()) {
-    // Restore UI state for loaded files
-    const idMap = { agentes: 1, cola: 2, rendimiento: 3, abandonadas: 4 };
-    Object.entries(DATA.meta.loadedFiles || {}).forEach(([type, fname]) => {
-      if (idMap[type]) {
-        document.getElementById('up_' + idMap[type]).classList.add('loaded');
-        document.getElementById('file_' + idMap[type]).textContent = fname;
-      }
-    });
-    updateDMStatus();
-    renderAll();
+function restoreUploaderUI() {
+  const idMap = { agentes: 1, cola: 2, rendimiento: 3, abandonadas: 4 };
+  Object.entries((DATA.meta && DATA.meta.loadedFiles) || {}).forEach(([type, fname]) => {
+    const up = document.getElementById('up_' + idMap[type]);
+    const fl = document.getElementById('file_' + idMap[type]);
+    if (up) up.classList.add('loaded');
+    if (fl) fl.textContent = fname;
+  });
+  updateDMStatus();
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  // Modo lectura para el equipo: se oculta toda la gestión de datos
+  if (!IS_ADMIN) {
+    document.getElementById('dmSection').style.display = 'none';
+    document.getElementById('btnCargar').style.display = 'none';
   }
+  // 1) Copia local, para que abra al instante
+  if (loadStorage() && DATA.agentes) { restoreUploaderUI(); renderAll(); }
+  // 2) Lo publicado en el servidor pisa la copia local
+  await cargarRemoto();
+  if (IS_ADMIN) restoreUploaderUI();
 });
 </script>
 
