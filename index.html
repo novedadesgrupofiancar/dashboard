@@ -375,7 +375,17 @@ th.r,td.r{text-align:right}
 let DATA = { agentes:null, cola:null, rendimiento:null, abandonadas:null, meta:{ period:'', loadedFiles:{} } };
 let AGG = null;
 
-const EXCLUDE_AGENTS = ['8200 Call Center'];
+// EXCLUSIONES — se comparan por número de interno, no por nombre.
+// Nunca se muestran, en ningún reporte (extensiones de sistema y otras áreas):
+//   8200 Call Center · 1001 Call Center · 8001 Belen Lomazzi · 4124 Matias Diaz
+const EXCLUIR_SIEMPRE = ['8200','1001','8001','4124'];
+
+// Fuera solo de ESTE reporte (en otros reportes pueden aparecer):
+//   7998 Shoanna Silvera
+const EXCLUIR_ESTE_REPORTE = ['7998'];
+
+const EXCLUIDOS = EXCLUIR_SIEMPRE.concat(EXCLUIR_ESTE_REPORTE);
+function excluido(agente){ return EXCLUIDOS.includes(getExt(agente)); }
 
 // OBJETIVOS — editables. Definen el color de los KPI y qué entra en cada panel.
 const OBJETIVOS = { atencion: 90, no_atendidas: 10, tmo_seg: 165 };
@@ -505,7 +515,7 @@ function toggleDM(){
 // ===================== AGGREGATION =====================
 function aggregate(){
   if(!DATA.agentes) return null;
-  const rows = DATA.agentes.filter(r=>r.Queue && r.Queue!=='Totals' && r.Agent && !EXCLUDE_AGENTS.includes(r.Agent));
+  const rows = DATA.agentes.filter(r=>r.Queue && r.Queue!=='Totals' && r.Agent && !excluido(r.Agent));
   const agents = {};
   rows.forEach(r=>{
     const name = r.Agent;
